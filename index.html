@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Booking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body{ background:#f0f2f5; color:#1e2a3a; }
+
+header{
+  background:linear-gradient(135deg,#1b2e4b 0%,#243b55 100%);
+  padding:60px 20px; text-align:center; color:white;
+}
+header h1{ font-size:44px; font-weight:700; margin-bottom:8px; letter-spacing:-.5px; }
+header p{ font-size:16px; color:#94afc7; }
+
+nav{
+  background:#ffffff; padding:13px;
+  display:flex; justify-content:center; gap:8px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.08); flex-wrap:wrap;
+  position:sticky; top:0; z-index:100;
+  border-bottom:2px solid #e2e8f0;
+}
+nav a{
+  text-decoration:none; color:#3d5a80; font-weight:600; font-size:13px;
+  padding:6px 15px; border-radius:6px; transition:.18s;
+}
+nav a:hover{ background:#ebf1f8; color:#1b2e4b; }
+
+.container{ width:95%; max-width:1400px; margin:28px auto; }
+
+.card{
+  background:#ffffff; padding:28px; border-radius:14px;
+  margin-bottom:24px;
+  box-shadow:0 2px 12px rgba(27,46,75,0.07);
+  border:1px solid #dde3ec;
+}
+.card h2{ color:#1b2e4b; margin-bottom:16px; font-size:18px; font-weight:700; }
+
+.grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.field{ display:flex; flex-direction:column; }
+label{ font-size:12px; color:#3d5a80; font-weight:600; margin-bottom:5px; text-transform:uppercase; letter-spacing:.4px; }
+
+input, select, textarea{
+  width:100%; padding:10px 13px;
+  background:#f8fafc; border:1px solid #cbd5e1;
+  border-radius:8px; outline:none;
+  font-family:'Poppins',sans-serif; font-size:14px;
+  color:#1e2a3a; transition:.18s;
+}
+input:focus, select:focus{ border-color:#3d5a80; box-shadow:0 0 0 3px rgba(61,90,128,0.1); background:#fff; }
+input[readonly]{ background:#eef2f8; color:#3d5a80; font-weight:600; }
+
+button{
+  background:#1b2e4b; color:white; border:none;
+  padding:12px 28px; border-radius:8px; cursor:pointer;
+  margin-top:14px; font-family:'Poppins',sans-serif;
+  font-weight:600; font-size:14px; transition:.2s;
+  letter-spacing:.3px;
+}
+button:hover{ background:#243b55; transform:translateY(-1px); box-shadow:0 4px 14px rgba(27,46,75,0.25); }
+button:disabled{ background:#94afc7; cursor:not-allowed; transform:none; box-shadow:none; }
+
+table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+table th{
+  background:#1b2e4b; color:#e8edf4; padding:11px 13px;
+  text-align:center; font-weight:600; letter-spacing:.3px;
+  border:1px solid #243b55;
+}
+table td{
+  padding:10px 13px; border:1px solid #e2e8f0;
+  text-align:center; vertical-align:middle; color:#374151;
+}
+table tr:hover td{ background:#f5f8fc; }
+
+.event-list{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+.event-card{
+  background:#ffffff; border-radius:12px; overflow:hidden;
+  box-shadow:0 2px 10px rgba(27,46,75,0.08);
+  border:1px solid #dde3ec; transition:.25s;
+}
+.event-card:hover{ transform:translateY(-6px); box-shadow:0 8px 24px rgba(27,46,75,0.13); }
+.event-card img{ height:190px; width:100%; object-fit:cover; }
+.content{ padding:16px; }
+.content h3{ color:#1b2e4b; margin-bottom:9px; font-size:15px; font-weight:700; }
+.content p{ margin:4px 0; color:#64748b; font-size:13px; }
+
+.stats{ display:flex; justify-content:center; gap:18px; margin:26px auto; flex-wrap:wrap; }
+.box{
+  background:#ffffff; padding:24px 28px; min-width:175px;
+  border-radius:12px; text-align:center;
+  box-shadow:0 2px 10px rgba(27,46,75,0.07);
+  border:1px solid #dde3ec;
+  border-top:3px solid #3d5a80;
+  transition:.22s;
+}
+.box:hover{ transform:translateY(-4px); box-shadow:0 6px 20px rgba(27,46,75,0.12); }
+.box h1{ color:#1b2e4b; font-size:26px; font-weight:700; }
+.box h3{ font-size:11px; color:#94afc7; margin-bottom:8px; text-transform:uppercase; letter-spacing:.6px; font-weight:600; }
+
+.section-divider{ border:none; border-top:1px solid #e8edf4; margin:20px 0; }
+.sub-title{ color:#3d5a80; font-size:11px; font-weight:700; margin-bottom:12px; margin-top:4px; text-transform:uppercase; letter-spacing:.7px; }
+
+.badge{ display:inline-block; padding:3px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+.badge-pending{ background:#fef3c7; color:#92400e; }
+.badge-confirmed{ background:#d1fae5; color:#065f46; }
+.badge-cancelled{ background:#fee2e2; color:#991b1b; }
+.badge-lunas{ background:#d1fae5; color:#065f46; }
+.badge-belum{ background:#fef3c7; color:#92400e; }
+
+.concert-ticket{
+  max-width:640px; margin:auto; background:#ffffff;
+  border-radius:16px; overflow:hidden;
+  box-shadow:0 8px 32px rgba(27,46,75,0.14);
+  border:1px solid #dde3ec;
+}
+.ticket-top{
+  background:linear-gradient(135deg,#1b2e4b,#2e4a6e);
+  padding:28px; color:white; text-align:center;
+}
+.event-name{ font-size:22px; font-weight:700; margin-bottom:10px; }
+.ticket-code{
+  background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25);
+  display:inline-block; padding:6px 20px;
+  border-radius:20px; font-weight:700; font-size:13px; letter-spacing:1px;
+}
+.ticket-middle{
+  padding:22px 28px;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+  background:#f8fafc;
+}
+.info span{ font-size:10px; color:#94afc7; display:block; text-transform:uppercase; letter-spacing:.5px; }
+.info h3{ margin-top:3px; color:#1e2a3a; font-size:13px; font-weight:500; }
+.info .total{ color:#065f46; font-size:15px; font-weight:700; }
+.ticket-separator{
+  position:relative; height:24px; background:#f0f2f5;
+  border-top:1px dashed #cbd5e1; border-bottom:1px dashed #cbd5e1;
+}
+.ticket-separator::before,.ticket-separator::after{
+  content:""; position:absolute; width:24px; height:24px;
+  background:#f0f2f5; border-radius:50%; top:-12px;
+}
+.ticket-separator::before{ left:-12px; }
+.ticket-separator::after{ right:-12px; }
+.ticket-bottom{ padding:22px 28px; text-align:center; background:#ffffff; }
+.seat{
+  display:inline-block; background:#eef2f8; color:#1b2e4b;
+  padding:8px 22px; border-radius:20px; font-weight:700;
+  margin-bottom:12px; font-size:14px;
+  border:1px solid #c2d0e4;
+}
+.status-paid{
+  background:#d1fae5; color:#065f46; padding:8px;
+  border-radius:8px; font-weight:700; margin-bottom:14px;
+  font-size:13px; border:1px solid #a7f3d0;
+}
+.barcode{ font-size:20px; letter-spacing:3px; font-weight:900; margin:14px 0; color:#94afc7; }
+.ticket-note{ color:#94afc7; font-size:12px; margin-bottom:14px; }
+.concert-ticket .btn-print{
+  padding:10px 22px; background:#1b2e4b; color:white;
+  border:none; border-radius:8px; cursor:pointer;
+  font-family:'Poppins',sans-serif; font-weight:600; font-size:13px;
+}
+.concert-ticket .btn-print:hover{ background:#243b55; }
+
+code{
+  background:#eef2f8; color:#3d5a80;
+  padding:2px 7px; border-radius:5px; font-size:12px;
+}
+
+footer{
+  text-align:center; padding:20px;
+  background:#1b2e4b; color:#94afc7;
+  margin-top:30px; font-size:13px;
+}
+footer strong{ color:#c2d0e4; }
+
+@media(max-width:600px){
+  header h1{ font-size:28px; }
+  .ticket-middle{ grid-template-columns:1fr 1fr; }
+}
+@media print{
+  nav,footer,#event,#booking,#payment,#dataBooking,.print-hide{ display:none; }
+  body{ background:white; }
+  .card{ box-shadow:none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎫 Event Booking System</h1>
+  <p>Sistem Pemesanan Tiket Event Online</p>
+</header>
+
+<nav>
+  <a href="#customer">👤 Customer</a>
+  <a href="#event">🎉 Event</a>
+  <a href="#venue">📍 Venue</a>
+  <a href="#ticket">🎟️ Ticket Type</a>
+  <a href="#booking">📋 Booking</a>
+  <a href="#payment">💳 Payment</a>
+  <a href="#eticket">🧾 E-Ticket</a>
+</nav>
+
+<section class="stats">
+  <div class="box"><h3>Total Event</h3><h1>3</h1></div>
+  <div class="box"><h3>Total Customer</h3><h1 id="customerCount">0</h1></div>
+  <div class="box"><h3>Total Booking</h3><h1 id="bookingCount">0</h1></div>
+  <div class="box"><h3>Total Pendapatan</h3><h1 id="income" style="font-size:16px;line-height:1.9;">Rp 0</h1></div>
+</section>
+
+<div class="container">
+
+<div class="card" id="customer">
+  <h2>👤 Data Customer</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>ID Customer</th><th>Nama</th><th>Email</th><th>No HP</th><th>Alamat</th></tr></thead>
+    <tbody id="customerTable"><tr><td colspan="5" style="color:#94afc7;font-style:italic;">Belum ada data.</td></tr></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card" id="event">
+  <h2>🎉 Daftar Event</h2>
+  <div class="event-list">
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800" alt="Music Festival">
+      <div class="content">
+        <h3>Music Festival 2026</h3>
+        <p>📅 Tanggal : 20 Juni 2026</p><p>🕐 Waktu : 16.00 – 23.00 WIB</p>
+        <p>📍 Venue : Lapangan Blang Padang</p><p>👥 Kapasitas : 1.500 orang</p>
+        <p>💰 Harga Dasar : Rp 150.000</p><p>🏷️ Kategori : Musik</p>
+        <p>📞 Kontak : 0895341950565</p><p>✅ Status : Aktif</p>
+      </div>
+    </div>
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=800" alt="Tech Conference">
+      <div class="content">
+        <h3>Tech Conference</h3>
+        <p>📅 Tanggal : 15 Juli 2026</p><p>🕐 Waktu : 08.00 – 17.00 WIB</p>
+        <p>📍 Venue : Pidie Convention Center</p><p>👥 Kapasitas : 200 orang</p>
+        <p>💰 Harga Dasar : Rp 250.000</p><p>🏷️ Kategori : Teknologi</p>
+        <p>📞 Kontak : 0895341950565</p><p>✅ Status : Aktif</p>
+      </div>
+    </div>
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800" alt="Seminar Bisnis">
+      <div class="content">
+        <h3>Seminar Bisnis</h3>
+        <p>📅 Tanggal : 1 Agustus 2026</p><p>🕐 Waktu : 09.00 – 15.00 WIB</p>
+        <p>📍 Venue : Aula Hotel Hermes</p><p>👥 Kapasitas : 500 orang</p>
+        <p>💰 Harga Dasar : Rp 100.000</p><p>🏷️ Kategori : Bisnis</p>
+        <p>📞 Kontak : 0895341950565</p><p>✅ Status : Aktif</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="venue">
+  <h2>📍 Daftar Venue</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>ID Venue</th><th>Nama Venue</th><th>Alamat</th><th>Kota</th><th>Kapasitas</th><th>Deskripsi</th><th>Kontak</th></tr></thead>
+    <tbody>
+      <tr><td>V001</td><td>Blang Padang</td><td>Jl. Blang Padang, Banda Aceh</td><td>Banda Aceh</td><td>1.500</td><td>Lapangan outdoor luas</td><td>0895341950565</td></tr>
+      <tr><td>V002</td><td>Pidie Convention Center</td><td>Jl. Tentara, Pidie</td><td>Pidie</td><td>200</td><td>Ruangan ber-AC dan modern</td><td>0895341950565</td></tr>
+      <tr><td>V003</td><td>Hotel Hermes</td><td>Jl. T. Daud Beureuh, Banda Aceh</td><td>Banda Aceh</td><td>500</td><td>Aula hotel bintang 4</td><td>0895341950565</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card" id="ticket">
+  <h2>🎟️ Tipe Tiket </h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>ID</th><th>Nama Tiket</th><th>Event</th><th>Harga</th><th>Kuota</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td>TT001</td><td>Regular</td><td>Music Festival 2026</td><td>Rp 150.000</td><td>1.000</td><td>Tiket masuk reguler, akses area umum</td></tr>
+      <tr><td>TT002</td><td>VIP</td><td>Music Festival 2026</td><td>Rp 300.000</td><td>300</td><td>Akses area VIP, free merchandise</td></tr>
+      <tr><td>TT003</td><td>VVIP</td><td>Music Festival 2026</td><td>Rp 500.000</td><td>200</td><td>Akses backstage, meet &amp; greet</td></tr>
+      <tr><td>TT004</td><td>Regular</td><td>Tech Conference</td><td>Rp 250.000</td><td>150</td><td>Tiket seminar + snack</td></tr>
+      <tr><td>TT005</td><td>VIP</td><td>Tech Conference</td><td>Rp 450.000</td><td>50</td><td>Akses workshop + makan siang</td></tr>
+      <tr><td>TT006</td><td>Regular</td><td>Seminar Bisnis</td><td>Rp 100.000</td><td>400</td><td>Tiket seminar + modul</td></tr>
+      <tr><td>TT007</td><td>VIP</td><td>Seminar Bisnis</td><td>Rp 200.000</td><td>100</td><td>Tiket + sesi networking + makan siang</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card" id="booking">
+  <h2>📋 Form Booking Event</h2>
+  <p class="sub-title">👤 Data Customer </p>
+  <div class="grid">
+    <div class="field"><label>Nama Customer *</label><input type="text" id="nama" placeholder="Nama lengkap"></div>
+    <div class="field"><label>Email *</label><input type="email" id="email" placeholder="email@contoh.com"></div>
+    <div class="field"><label>No HP *</label><input type="text" id="hp" placeholder="08xxxxxxxxxx"></div>
+    <div class="field" style="grid-column:1/-1;"><label>Alamat</label><input type="text" id="alamat" placeholder="Alamat lengkap customer"></div>
+  </div>
+  <hr class="section-divider">
+  <p class="sub-title">📋 Data Booking </p>
+  <div class="grid">
+    <div class="field">
+      <label>Pilih Event *</label>
+      <select id="eventSelect" onchange="updateTicketOptions()">
+        <option value="">-- Pilih Event --</option>
+        <option value="EVT001">Music Festival 2026</option>
+        <option value="EVT002">Tech Conference</option>
+        <option value="EVT003">Seminar Bisnis</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Status Booking</label>
+      <select id="statusBooking">
+        <option value="Pending">Pending</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="field"><label>Tanggal Booking</label><input type="date" id="tanggalBooking"></div>
+  </div>
+  <hr class="section-divider">
+  <p class="sub-title">🎟️ Detail Tiket </p>
+  <div class="grid">
+    <div class="field">
+      <label>Tipe Tiket *</label>
+      <select id="ticketType" onchange="hitungSubtotal()">
+        <option value="">-- Pilih tipe tiket --</option>
+      </select>
+    </div>
+    <div class="field"><label>Jumlah Tiket *</label><input type="number" id="jumlah" placeholder="Contoh: 2" min="1" oninput="hitungSubtotal()"></div>
+    <div class="field"><label>Harga Satuan</label><input type="text" id="hargaSatuan" readonly placeholder="Otomatis"></div>
+    <div class="field"><label>Subtotal</label><input type="text" id="subtotal" readonly placeholder="Otomatis"></div>
+  </div>
+  <hr class="section-divider">
+  <p class="sub-title">💳 Pembayaran </p>
+  <div class="grid">
+    <div class="field">
+      <label>Metode Pembayaran</label>
+      <select id="paymentMethod">
+        <option value="Transfer Bank">Transfer Bank</option>
+        <option value="E-Wallet">E-Wallet</option>
+        <option value="DANA">DANA</option>
+        <option value="OVO">OVO</option>
+        <option value="GoPay">GoPay</option>
+        <option value="QRIS">QRIS</option>
+        <option value="Credit Card">Credit Card</option>
+      </select>
+    </div>
+    <div class="field"><label>Kode Referensi</label><input type="text" id="kodeReferensi" placeholder="Nomor referensi transaksi"></div>
+    <div class="field"><label>Tanggal Bayar</label><input type="date" id="tanggalBayar"></div>
+    <div class="field">
+      <label>Status Bayar</label>
+      <select id="statusBayar">
+        <option value="Lunas">Lunas</option>
+        <option value="Belum Lunas">Belum Lunas</option>
+      </select>
+    </div>
+  </div>
+  <button id="btnBooking" onclick="booking()">🎫 Pesan Tiket</button>
+</div>
+
+<div class="card" id="dataBooking">
+  <h2>📋 Data Booking</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>ID Booking</th><th>Nama Customer</th><th>Event</th><th>Tipe Tiket</th><th>Jumlah</th><th>Harga Satuan</th><th>Subtotal</th><th>Status</th><th>Tanggal Booking</th></tr></thead>
+    <tbody id="bookingTable"><tr><td colspan="9" style="color:#94afc7;font-style:italic;">Belum ada data.</td></tr></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card" id="payment">
+  <h2>💳 Riwayat Pembayaran</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr><th>ID Payment</th><th>ID Booking</th><th>Metode</th><th>Jumlah Bayar</th><th>Kode Referensi</th><th>Tanggal Bayar</th><th>Status Bayar</th></tr></thead>
+    <tbody id="paymentTable"><tr><td colspan="7" style="color:#94afc7;font-style:italic;">Belum ada data.</td></tr></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card" id="eticket">
+  <h2>🧾 E-Ticket</h2>
+  <div id="strukArea"><p style="color:#94afc7;font-style:italic;">Belum ada transaksi. Lakukan booking untuk melihat e-ticket.</p></div>
+</div>
+
+</div>
+
+<footer>©️ 2026 <strong>Event Booking System</strong> — Kelompok 8 | Teknik Informatika</footer>
+
+<script>
+var ticketData={
+  "EVT001":[{id:"TT001",nama:"Regular",harga:150000},{id:"TT002",nama:"VIP",harga:300000},{id:"TT003",nama:"VVIP",harga:500000}],
+  "EVT002":[{id:"TT004",nama:"Regular",harga:250000},{id:"TT005",nama:"VIP",harga:450000}],
+  "EVT003":[{id:"TT006",nama:"Regular",harga:100000},{id:"TT007",nama:"VIP",harga:200000}]
+};
+var eventLabel={"EVT001":"Music Festival 2026","EVT002":"Tech Conference","EVT003":"Seminar Bisnis"};
+var totalCustomer=0,totalBooking=0,totalPendapatan=0;
+var isFirstBooking=true,isFirstPayment=true,isFirstCustomer=true;
+
+window.onload=function(){
+  var today=new Date().toISOString().split("T")[0];
+  document.getElementById("tanggalBooking").value=today;
+  document.getElementById("tanggalBayar").value=today;
+};
+
+function updateTicketOptions(){
+  var evtId=document.getElementById("eventSelect").value;
+  var select=document.getElementById("ticketType");
+  select.innerHTML='<option value="">-- Pilih tipe tiket --</option>';
+  document.getElementById("hargaSatuan").value="";
+  document.getElementById("subtotal").value="";
+  if(!evtId)return;
+  (ticketData[evtId]||[]).forEach(function(t){
+    var opt=document.createElement("option");
+    opt.value=t.harga;opt.dataset.id=t.id;
+    opt.textContent=t.nama+" \u2013 Rp "+t.harga.toLocaleString("id-ID");
+    select.appendChild(opt);
+  });
+}
+
+function hitungSubtotal(){
+  var harga=parseInt(document.getElementById("ticketType").value)||0;
+  var jumlah=parseInt(document.getElementById("jumlah").value)||0;
+  document.getElementById("hargaSatuan").value=harga>0?"Rp "+harga.toLocaleString("id-ID"):"";
+  document.getElementById("subtotal").value=(harga&&jumlah)?"Rp "+(harga*jumlah).toLocaleString("id-ID"):"";
+}
+
+function booking(){
+  var nama=document.getElementById("nama").value.trim();
+  var email=document.getElementById("email").value.trim();
+  var hp=document.getElementById("hp").value.trim();
+  var alamat=document.getElementById("alamat").value.trim();
+  var evtId=document.getElementById("eventSelect").value;
+  var evtNama=eventLabel[evtId]||"";
+  var ticketSel=document.getElementById("ticketType");
+  var selOpt=ticketSel.options[ticketSel.selectedIndex];
+  var tipeNama=selOpt?selOpt.text.split("\u2013")[0].trim():"";
+  var hargaSatuan=parseInt(ticketSel.value)||0;
+  var jumlah=parseInt(document.getElementById("jumlah").value)||0;
+  var statusBooking=document.getElementById("statusBooking").value;
+  var tanggalBooking=document.getElementById("tanggalBooking").value;
+  var paymentMethod=document.getElementById("paymentMethod").value;
+  var kodeReferensi=document.getElementById("kodeReferensi").value.trim();
+  var tanggalBayar=document.getElementById("tanggalBayar").value;
+  var statusBayar=document.getElementById("statusBayar").value;
+
+  if(!nama||!email||!hp||!evtId||!hargaSatuan||!jumlah){
+    alert("Lengkapi semua field bertanda (*) sebelum memesan!");return;
+  }
+
+  var subtotal=hargaSatuan*jumlah;
+  var idCustomer="C"+String(++totalCustomer).padStart(3,"0");
+  var kodeBooking="BK"+Date.now().toString().slice(-6);
+  var kodePayment="PAY"+Math.floor(Math.random()*999999);
+
+  totalBooking++;totalPendapatan+=subtotal;
+  document.getElementById("customerCount").innerText=totalCustomer;
+  document.getElementById("bookingCount").innerText=totalBooking;
+  document.getElementById("income").innerText="Rp "+totalPendapatan.toLocaleString("id-ID");
+
+  if(isFirstCustomer){document.getElementById("customerTable").innerHTML="";isFirstCustomer=false;}
+  document.getElementById("customerTable").innerHTML+=
+    '<tr><td><code>'+idCustomer+'</code></td><td>'+nama+'</td><td>'+email+'</td><td>'+hp+'</td><td>'+(alamat||"-")+'</td></tr>';
+
+  var bBadge=statusBooking==="Confirmed"?"badge-confirmed":statusBooking==="Cancelled"?"badge-cancelled":"badge-pending";
+  if(isFirstBooking){document.getElementById("bookingTable").innerHTML="";isFirstBooking=false;}
+  document.getElementById("bookingTable").innerHTML+=
+    '<tr><td><code>'+kodeBooking+'</code></td><td>'+nama+'</td><td>'+evtNama+'</td><td>'+tipeNama+'</td><td>'+jumlah+'</td><td>Rp '+hargaSatuan.toLocaleString("id-ID")+'</td><td>Rp '+subtotal.toLocaleString("id-ID")+'</td><td><span class="badge '+bBadge+'">'+statusBooking+'</span></td><td>'+tanggalBooking+'</td></tr>';
+
+  var pBadge=statusBayar==="Lunas"?"badge-lunas":"badge-belum";
+  if(isFirstPayment){document.getElementById("paymentTable").innerHTML="";isFirstPayment=false;}
+  document.getElementById("paymentTable").innerHTML+=
+    '<tr><td><code>'+kodePayment+'</code></td><td><code>'+kodeBooking+'</code></td><td>'+paymentMethod+'</td><td>Rp '+subtotal.toLocaleString("id-ID")+'</td><td>'+(kodeReferensi||"-")+'</td><td>'+tanggalBayar+'</td><td><span class="badge '+pBadge+'">'+statusBayar+'</span></td></tr>';
+
+  document.getElementById("strukArea").innerHTML=
+    '<div class="concert-ticket">'
+    +'<div class="ticket-top"><div class="event-name">&#127925; '+evtNama+'</div><div class="ticket-code">'+kodeBooking+'</div></div>'
+    +'<div class="ticket-middle">'
+    +'<div class="info"><span>Nama Customer</span><h3>'+nama+'</h3></div>'
+    +'<div class="info"><span>Email</span><h3>'+email+'</h3></div>'
+    +'<div class="info"><span>No HP</span><h3>'+hp+'</h3></div>'
+    +'<div class="info"><span>Alamat</span><h3>'+(alamat||"-")+'</h3></div>'
+    +'<div class="info"><span>Tipe Tiket</span><h3>'+tipeNama+'</h3></div>'
+    +'<div class="info"><span>Jumlah Tiket</span><h3>'+jumlah+' tiket</h3></div>'
+    +'<div class="info"><span>Harga Satuan</span><h3>Rp '+hargaSatuan.toLocaleString("id-ID")+'</h3></div>'
+    +'<div class="info"><span>Subtotal</span><h3 class="total">Rp '+subtotal.toLocaleString("id-ID")+'</h3></div>'
+    +'<div class="info"><span>Metode Bayar</span><h3>'+paymentMethod+'</h3></div>'
+    +'<div class="info"><span>Kode Referensi</span><h3>'+(kodeReferensi||"-")+'</h3></div>'
+    +'<div class="info"><span>Tanggal Booking</span><h3>'+tanggalBooking+'</h3></div>'
+    +'<div class="info"><span>Tanggal Bayar</span><h3>'+tanggalBayar+'</h3></div>'
+    +'</div>'
+    +'<div class="ticket-separator"></div>'
+    +'<div class="ticket-bottom">'
+    +'<div class="seat">&#127915; '+tipeNama+'</div>'
+    +'<div class="status-paid">&#10003; '+statusBayar+'</div>'
+    +'<div class="barcode">|||| |||| || ||||| |||| |||</div>'
+    +'<p class="ticket-note">Tunjukkan tiket ini saat memasuki venue.</p>'
+    +'<button class="btn-print print-hide" onclick="window.print()">&#128424;&#65039; Cetak Tiket</button>'
+    +'</div></div>';
+
+    fetch("https://script.google.com/macros/s/AKfycbxF1K-iHhAcVj0RRBHp1no0j_r0UWq9GLYy-M3Eu8gBUX44qjFR1jJoCdELIDN9Y8zv/exec", {
+  method: "POST",
+  body: JSON.stringify({
+    id_customer: idCustomer,
+    nama_customer: nama,
+    email: email,
+    no_hp: hp,
+    alamat: alamat,
+
+    id_booking: kodeBooking,
+    tanggal_booking: tanggalBooking,
+    jumlah_tiket: jumlah,
+    total_harga: subtotal,
+    status_booking: statusBooking,
+
+    id_event: evtId,
+    id_venue: "V001",
+
+    id_detail: "DT" + Date.now(),
+    jumlah: jumlah,
+    harga_satuan: hargaSatuan,
+    subtotal: subtotal,
+    id_ticket_type: selOpt.dataset.id,
+
+    id_payment: kodePayment,
+    metode_bayar: paymentMethod,
+    jumlah_bayar: subtotal,
+    tanggal_bayar: tanggalBayar,
+    status_bayar: statusBayar,
+    kode_referensi: kodeReferensi
+  })
+})
+.then(response => response.json())
+.then(data => {
+  console.log("Berhasil:", data);
+})
+.catch(error => {
+  console.error("Error:", error);
+});
+  alert("Booking berhasil! E-Ticket tersedia di bagian bawah halaman.");
+}
+</script>
+</body>
+</html>
